@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brick Breaker — Clean Light</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Brick Breaker">
+        <span class="brand-icon">▦</span><span>BRICK <b>BREAKER</b></span>
+      </a>
+      <div class="top-actions">
+        <div class="mini-stat"><span>🏆</span><span>Best <b id="topBest">0</b></span></div>
+        <button class="icon-button" id="soundBtn" title="Suara">♪</button>
+      </div>
+    </header>
+
+    <section id="homeScreen" class="screen home-layout">
+      <div class="hero-copy">
+        <span class="eyebrow"><i></i> CLASSIC ARCADE • MODERN STYLE</span>
+        <h1>Break the bricks.<br><span>Beat your best.</span></h1>
+        <p>Bidik, pantulkan bola, dan hancurkan semua balok untuk membuka level berikutnya.</p>
+        <div class="hero-buttons">
+          <button class="primary-btn" id="playBtn">▶ &nbsp; PLAY GAME</button>
+          <button class="secondary-btn" id="howBtn">How to play</button>
+        </div>
+        <div class="home-highscore"><span class="trophy">★</span><span>PERSONAL BEST</span><b id="homeBest">0</b></div>
+      </div>
+      <div class="preview-card">
+        <div class="preview-top"><span>LEVEL 01</span><span class="live-dot">READY TO PLAY</span></div>
+        <div class="preview-bricks">
+          <div class="brick-row blue"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="brick-row cyan"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="brick-row aqua"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="preview-ball"></div>
+        <div class="preview-paddle"></div>
+        <div class="preview-bottom"><span>◀ MOVE PADDLE</span><span>DESTROY ALL BRICKS ▶</span></div>
+      </div>
+      <div class="home-footer"><span>Designed for fun</span><span>Use ← → or your mouse</span></div>
+    </section>
+
+    <section id="gameScreen" class="screen game-screen hidden">
+      <div class="game-heading">
+        <div class="stat-card"><small>SCORE</small><strong id="scoreValue">0</strong></div>
+        <div class="level-card"><small>LEVEL</small><strong id="levelValue">1</strong><div class="level-track"><i id="levelProgress"></i></div></div>
+        <div class="stat-card lives-card"><small>LIVES</small><strong id="livesValue">♥ ♥ ♥</strong></div>
+        <button class="pause-button" id="pauseBtn" aria-label="Pause">Ⅱ</button>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="gameCanvas" width="900" height="560"></canvas>
+        <div class="canvas-hint" id="canvasHint">← → / MOUSE TO MOVE</div>
+      </div>
+      <div class="game-bottom"><span><i class="keycap">←</i><i class="keycap">→</i> MOVE PADDLE</span><span>DESTROY ALL BRICKS TO ADVANCE</span><span id="brickCount">BRICKS: 0</span></div>
+    </section>
+
+    <section id="pauseScreen" class="overlay-screen hidden">
+      <div class="dialog">
+        <div class="dialog-icon">Ⅱ</div><span class="eyebrow">TAKE A BREATH</span>
+        <h2>PAUSED</h2><p>Permainan sedang dijeda.</p>
+        <button class="primary-btn full" id="resumeBtn">▶ &nbsp; RESUME</button>
+        <button class="secondary-btn full" id="restartBtn">↻ &nbsp; RESTART</button>
+        <button class="text-btn" id="pauseHomeBtn">MAIN MENU</button>
+      </div>
+    </section>
+
+    <section id="overScreen" class="overlay-screen hidden">
+      <div class="dialog">
+        <div class="result-icon">✦</div><span class="eyebrow">NICE TRY!</span>
+        <h2>GAME OVER</h2><p>Jangan menyerah. Coba pecahkan rekor terbaikmu!</p>
+        <div class="result-score"><small>YOUR SCORE</small><strong id="finalScore">0</strong><span>BEST SCORE <b id="finalBest">0</b></span></div>
+        <button class="primary-btn full" id="againBtn">↻ &nbsp; TRY AGAIN</button>
+        <button class="secondary-btn full" id="overHomeBtn">MAIN MENU</button>
+      </div>
+    </section>
+
+    <section id="completeScreen" class="overlay-screen hidden">
+      <div class="dialog">
+        <div class="stars">★ ★ ★</div><span class="eyebrow">LEVEL CLEARED</span>
+        <h2>LEVEL COMPLETE!</h2><p>Hebat! Semua balok berhasil dihancurkan.</p>
+        <div class="result-score"><small>LEVEL SCORE</small><strong id="completeScore">0</strong></div>
+        <button class="primary-btn full" id="nextBtn">NEXT LEVEL &nbsp; →</button>
+        <button class="text-btn" id="completeHomeBtn">MAIN MENU</button>
+      </div>
+    </section>
+
+    <section id="howScreen" class="overlay-screen hidden">
+      <div class="dialog how-dialog">
+        <div class="dialog-icon">?</div><span class="eyebrow">QUICK GUIDE</span><h2>HOW TO PLAY</h2>
+        <div class="instruction"><span>1</span><p>Gerakkan paddle ke kiri dan kanan menggunakan tombol panah atau mouse.</p></div>
+        <div class="instruction"><span>2</span><p>Pantulkan bola untuk menghancurkan semua balok.</p></div>
+        <div class="instruction"><span>3</span><p>Jangan sampai bola jatuh. Kamu memiliki 3 nyawa.</p></div>
+        <button class="primary-btn full" id="howCloseBtn">GOT IT!</button>
+      </div>
+    </section>
+    <footer class="site-footer">BRICK BREAKER <span>•</span> CLEAN LIGHT EDITION</footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
