@@ -10,7 +10,6 @@
   let best = Number(localStorage.getItem('brickBreakerBest') || 0);
   $('topBest').textContent = $('homeBest').textContent = best;
 
-  // Efek suara dibuat langsung dengan Web Audio API, tanpa file audio eksternal.
   function getAudioContext(){
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if(!AudioCtx) return null;
