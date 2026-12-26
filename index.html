@@ -11,10 +11,20 @@
   <main class="app-shell">
     <header class="topbar">
       <a class="brand" href="#" aria-label="Brick Breaker">
-        <span class="brand-icon">▦</span><span>BRICK <b>BREAKER</b></span>
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" role="img" focusable="false">
+            <rect x="4" y="4" width="10" height="5" rx="1.5" fill="currentColor"/>
+            <rect x="16" y="4" width="12" height="5" rx="1.5" fill="currentColor" opacity=".88"/>
+            <rect x="7" y="11" width="8" height="5" rx="1.5" fill="currentColor" opacity=".88"/>
+            <rect x="17" y="11" width="10" height="5" rx="1.5" fill="currentColor"/>
+            <circle cx="23" cy="21" r="2.4" fill="#fff"/>
+            <rect x="5" y="25" width="15" height="3.5" rx="1.75" fill="#fff"/>
+          </svg>
+        </span><span>BRICK <b>BREAKER</b></span>
       </a>
       <div class="top-actions">
         <div class="mini-stat"><span>🏆</span><span>Best <b id="topBest">0</b></span></div>
+        <button class="icon-button" id="themeBtn" title="Aktifkan dark mode" aria-label="Aktifkan dark mode">☾</button>
         <button class="icon-button" id="soundBtn" title="Suara">♪</button>
       </div>
     </header>
@@ -92,12 +102,12 @@
       <div class="dialog how-dialog">
         <div class="dialog-icon">?</div><span class="eyebrow">QUICK GUIDE</span><h2>HOW TO PLAY</h2>
         <div class="instruction"><span>1</span><p>Gerakkan paddle ke kiri dan kanan menggunakan tombol panah atau mouse.</p></div>
-        <div class="instruction"><span>2</span><p>Pantulkan bola untuk menghancurkan semua balok.</p></div>
-        <div class="instruction"><span>3</span><p>Jangan sampai bola jatuh. Kamu memiliki 3 nyawa.</p></div>
+        <div class="instruction"><span>2</span><p>Klik area permainan untuk meluncurkan bola, lalu pantulkan untuk menghancurkan semua balok.</p></div>
+        <div class="instruction"><span>3</span><p>Tekan Space untuk pause atau melanjutkan permainan. Jangan sampai bola jatuh; kamu memiliki 3 nyawa.</p></div>
         <button class="primary-btn full" id="howCloseBtn">GOT IT!</button>
       </div>
     </section>
-    <footer class="site-footer">BRICK BREAKER <span>•</span> CLEAN LIGHT EDITION</footer>
+    <footer class="site-footer">BRICK BREAKER <span>•</span> LIGHT / DARK EDITION</footer>
   </main>
   <script src="game.js"></script>
 </body>
