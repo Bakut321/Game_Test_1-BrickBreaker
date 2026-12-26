@@ -5,9 +5,45 @@
   const canvas = $('gameCanvas'), ctx = canvas.getContext('2d');
   const W = canvas.width, H = canvas.height;
   let score=0, lives=3, level=1, running=false, paused=false, raf=0, last=0;
-  let ball, paddle, bricks=[], particles=[], keys={}, pointerX=null, soundOn=false;
+  let ball, paddle, bricks=[], particles=[], keys={}, pointerX=null, soundOn=true;
+  let audioContext = null;
   let best = Number(localStorage.getItem('brickBreakerBest') || 0);
   $('topBest').textContent = $('homeBest').textContent = best;
+
+  // Efek suara dibuat langsung dengan Web Audio API, tanpa file audio eksternal.
+  function getAudioContext(){
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if(!AudioCtx) return null;
+    if(!audioContext) audioContext = new AudioCtx();
+    if(audioContext.state === 'suspended') audioContext.resume();
+    return audioContext;
+  }
+  function tone({freq=440,endFreq=freq,duration=.09,type='sine',volume=.045,delay=0}={}){
+    if(!soundOn) return;
+    const ac=getAudioContext(); if(!ac) return;
+    const start=ac.currentTime+delay, osc=ac.createOscillator(), gain=ac.createGain();
+    osc.type=type; osc.frequency.setValueAtTime(Math.max(1,freq),start);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(1,endFreq),start+duration);
+    gain.gain.setValueAtTime(.0001,start);
+    gain.gain.exponentialRampToValueAtTime(volume,start+.012);
+    gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+    osc.connect(gain); gain.connect(ac.destination); osc.start(start); osc.stop(start+duration+.02);
+  }
+  function playSound(name){
+    if(!soundOn) return;
+    const sounds={
+      click:()=>tone({freq:520,endFreq:680,duration:.055,type:'sine',volume:.025}),
+      launch:()=>{tone({freq:330,endFreq:660,duration:.13,type:'triangle',volume:.045});},
+      wall:()=>tone({freq:390,endFreq:300,duration:.045,type:'sine',volume:.018}),
+      paddle:()=>{tone({freq:240,endFreq:430,duration:.11,type:'triangle',volume:.05});},
+      hit:()=>tone({freq:560,endFreq:420,duration:.055,type:'square',volume:.018}),
+      brick:()=>{tone({freq:720,endFreq:390,duration:.12,type:'triangle',volume:.055});tone({freq:980,endFreq:620,duration:.10,type:'sine',volume:.025,delay:.035});},
+      life:()=>{tone({freq:330,endFreq:190,duration:.28,type:'sawtooth',volume:.045});},
+      complete:()=>{[523,659,784,1047].forEach((f,i)=>tone({freq:f,endFreq:f*1.04,duration:.19,type:'sine',volume:.045,delay:i*.12}));},
+      gameover:()=>{[440,370,294,220].forEach((f,i)=>tone({freq:f,endFreq:f*.78,duration:.24,type:'triangle',volume:.045,delay:i*.17}));}
+    };
+    if(sounds[name]) sounds[name]();
+  }
 
   const palettes = [['#53aaff','#2785e9'],['#68d9ef','#35b9df'],['#8ce5df','#51cbbb'],['#a5c9ff','#78a7f4']];
   function roundedRect(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);c.fill();}
@@ -37,8 +73,8 @@
   }
   function pause(){if(!running)return;paused=true;running=false;cancelAnimationFrame(raf);show('pauseScreen');}
   function resume(){paused=false;running=true;last=0;show('gameScreen');raf=requestAnimationFrame(loop);}
-  function finishGame(){running=false;cancelAnimationFrame(raf);best=Math.max(best,score);localStorage.setItem('brickBreakerBest',best);$('topBest').textContent=$('homeBest').textContent=best;$('finalScore').textContent=score;$('finalBest').textContent=best;show('overScreen');}
-  function levelComplete(){running=false;cancelAnimationFrame(raf);$('completeScore').textContent=score;show('completeScreen');}
+  function finishGame(){running=false;cancelAnimationFrame(raf);playSound('gameover');best=Math.max(best,score);localStorage.setItem('brickBreakerBest',best);$('topBest').textContent=$('homeBest').textContent=best;$('finalScore').textContent=score;$('finalBest').textContent=best;show('overScreen');}
+  function levelComplete(){running=false;cancelAnimationFrame(raf);playSound('complete');$('completeScore').textContent=score;show('completeScreen');}
   function spawnParticles(x,y,color){for(let i=0;i<9;i++){const a=Math.random()*Math.PI*2,s=1+Math.random()*3;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:28,color});}}
   function drawBackground(){
     ctx.clearRect(0,0,W,H);
@@ -63,16 +99,16 @@
     if(ball.stuck){ball.x=paddle.x+paddle.w/2;ball.y=paddle.y-ball.r-2;if(keys.Space){ball.stuck=false;$('canvasHint').style.opacity=0;}}
     else{
       ball.x+=ball.vx*factor;ball.y+=ball.vy*factor;
-      if(ball.x<ball.r||ball.x>W-ball.r){ball.vx*=-1;ball.x=Math.max(ball.r,Math.min(W-ball.r,ball.x));}
-      if(ball.y<ball.r+8){ball.vy=Math.abs(ball.vy);ball.y=ball.r+8;}
+      if(ball.x<ball.r||ball.x>W-ball.r){ball.vx*=-1;playSound('wall');ball.x=Math.max(ball.r,Math.min(W-ball.r,ball.x));}
+      if(ball.y<ball.r+8){ball.vy=Math.abs(ball.vy);playSound('wall');ball.y=ball.r+8;}
       if(ball.vy>0&&ball.y+ball.r>=paddle.y&&ball.y-ball.r<=paddle.y+paddle.h&&ball.x>=paddle.x&&ball.x<=paddle.x+paddle.w){
-        const hit=(ball.x-(paddle.x+paddle.w/2))/(paddle.w/2);ball.vx=hit*5.2;ball.vy=-Math.sqrt(Math.max(10,ball.vx*ball.vx+ball.vy*ball.vy));ball.y=paddle.y-ball.r-1;
+        const hit=(ball.x-(paddle.x+paddle.w/2))/(paddle.w/2);ball.vx=hit*5.2;ball.vy=-Math.sqrt(Math.max(10,ball.vx*ball.vx+ball.vy*ball.vy));playSound('paddle');ball.y=paddle.y-ball.r-1;
       }
-      if(ball.y>H+ball.r){lives--;updateHud();if(lives<=0){finishGame();return;}ball.stuck=true;ball.vx=3.4+(level*.18);ball.vy=-4.2-(level*.12);$('canvasHint').textContent='PRESS SPACE OR CLICK TO LAUNCH';$('canvasHint').style.opacity=1;}
+      if(ball.y>H+ball.r){lives--;playSound('life');updateHud();if(lives<=0){finishGame();return;}ball.stuck=true;ball.vx=3.4+(level*.18);ball.vy=-4.2-(level*.12);$('canvasHint').textContent='PRESS SPACE OR CLICK TO LAUNCH';$('canvasHint').style.opacity=1;}
       for(const b of bricks){if(!b.alive)continue;if(ball.x+ball.r>b.x&&ball.x-ball.r<b.x+b.w&&ball.y+ball.r>b.y&&ball.y-ball.r<b.y+b.h){
         const overlapX=Math.min(ball.x+ball.r-b.x,b.x+b.w-(ball.x-ball.r));const overlapY=Math.min(ball.y+ball.r-b.y,b.y+b.h-(ball.y-ball.r));
         if(overlapX<overlapY)ball.vx*=-1;else ball.vy*=-1;
-        b.hp--;if(b.hp<=0){b.alive=false;score+=10;spawnParticles(ball.x,ball.y,b.color);}else{score+=4;}updateHud();break;
+        b.hp--;if(b.hp<=0){b.alive=false;score+=10;spawnParticles(ball.x,ball.y,b.color);playSound('brick');}else{score+=4;playSound('hit');}updateHud();break;
       }}
       if(bricks.every(b=>!b.alive)){updateHud();levelComplete();return;}
     }
@@ -80,7 +116,7 @@
     updateHud();
   }
   function loop(t){if(!running)return;const dt=last?Math.min(t-last,34):16.67;last=t;update(dt);draw();if(running)raf=requestAnimationFrame(loop);}
-  function launchOnClick(){if(running&&ball.stuck){ball.stuck=false;$('canvasHint').style.opacity=0;}}
+  function launchOnClick(){if(running&&ball.stuck){ball.stuck=false;playSound('launch');$('canvasHint').style.opacity=0;}}
   canvas.addEventListener('mousemove',e=>{const r=canvas.getBoundingClientRect();pointerX=(e.clientX-r.left)*W/r.width;});
   canvas.addEventListener('mouseleave',()=>pointerX=null);
   canvas.addEventListener('touchmove',e=>{e.preventDefault();const r=canvas.getBoundingClientRect();pointerX=(e.touches[0].clientX-r.left)*W/r.width;},{passive:false});
@@ -92,6 +128,8 @@
   $('nextBtn').onclick=()=>{level++;initLevel();show('gameScreen');running=true;last=0;raf=requestAnimationFrame(loop);};
   $('pauseHomeBtn').onclick=$('overHomeBtn').onclick=$('completeHomeBtn').onclick=()=>{running=false;cancelAnimationFrame(raf);show('homeScreen');};
   $('howBtn').onclick=()=>show('howScreen');$('howCloseBtn').onclick=()=>show('homeScreen');
-  $('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'♫':'♪';$('soundBtn').title=soundOn?'Suara aktif (efek suara belum ditambahkan)':'Suara nonaktif';};
+  $('soundBtn').textContent='♫';$('soundBtn').title='Efek suara aktif';
+  $('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'♫':'♪';$('soundBtn').title=soundOn?'Efek suara aktif':'Efek suara nonaktif';if(soundOn){getAudioContext();playSound('click');}};
+  document.addEventListener('click',e=>{if(e.target.closest('button') && !e.target.closest('#soundBtn')) playSound('click');});
   drawBackground();initLevel();draw();
 })();
